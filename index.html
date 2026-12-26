@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMAnalyst</title>
+<style>
+:root { --bg: #fbfbf9; --fg: #1d2125; --muted: #5d6670; --line: #d9dde1; --card: #ffffff; --accent: #2f5d8a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15181b; --fg: #e5e8eb; --muted: #9aa4ad; --line: #30363c; --card: #1c2024; --accent: #7fb0e0; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+header.top { padding-top: 24px; } main.wrap { padding-bottom: 24px; } footer.wrap { padding-bottom: 64px; }
+h1 { font-size: 2rem; margin: 0.2em 0 0.1em; } h2 { font-size: 1.3rem; margin-top: 2.2em; border-bottom: 1px solid var(--line); padding-bottom: 0.3em; } h3 { font-size: 1.05rem; margin-top: 1.6em; }
+p.lead { font-size: 1.1rem; color: var(--fg); max-width: 760px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; table-layout: fixed; } th:nth-child(1) { width: 33%; } th:nth-child(2) { width: 9%; } th:nth-child(3) { width: 26%; } th:nth-child(4) { width: 32%; } td code { word-break: break-all; } th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; } td.n { white-space: nowrap; text-align: right; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; } code.h { word-break: break-all; font-size: 0.75em; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+pre.lic { max-height: 320px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-size: 0.8rem; white-space: pre-wrap; }
+pre.cmd { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 0.8rem; overflow-x: auto; }
+.dl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.dl a { display: inline-block; padding: 10px 16px; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+.dl a.locked { background: var(--line); color: var(--muted); pointer-events: none; cursor: not-allowed; }
+label.accept { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; margin-top: 8px; } label.accept input { margin-top: 5px; width: 18px; height: 18px; }
+.small { font-size: 0.88rem; color: var(--muted); }
+h4 { font-size: 1rem; margin-top: 1.5em; }
+h3.sec { font-size: 1.3rem; margin-top: 2.2em; border-bottom: 1px solid var(--line); padding-bottom: 0.3em; }
+.gate p { margin: 0 0 8px; } .gate label.accept { margin-top: 4px; } .gate #state { margin: 8px 0 0; }
+.tabs { display: none; flex-wrap: wrap; gap: 4px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+.js .tabs { display: flex; }
+.tabs a { padding: 10px 16px; color: var(--muted); font-weight: 600; text-decoration: none; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; margin-bottom: -1px; }
+.tabs a[aria-selected="true"] { color: var(--fg); background: var(--bg); border-color: var(--line); border-bottom: 1px solid var(--bg); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.js.tab-app #si, .js.tab-si #nmanalyst { display: none; }
+.js h2.ptitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+p.source { font-size: 1.25rem; font-weight: 600; margin: 24px 0 8px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; overflow-wrap: anywhere; }
+pre.notice { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; }
+ul.liclist { padding-left: 1.2em; } ul.liclist li { margin: 4px 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0 12px; margin: 12px 0; }
+details > summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+details pre.lic, details pre.cmd { margin: 8px 0 12px; }
+table.tp th:nth-child(1) { width: 46%; } table.tp th:nth-child(2) { width: 18%; } table.tp th:nth-child(3) { width: 36%; }
+@media (max-width: 700px) { .tablewrap > table { min-width: 680px; } .tablewrap > table th:nth-child(2) { width: 13%; }
+  .tablewrap > table.tp { min-width: 0; } .tablewrap > table.tp th:nth-child(2) { width: 18%; } .tabs a { padding: 8px 10px; } }
+table.tp td { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) { a, a:visited { color: var(--accent); } .dl a:visited { color: #fff; } .dl a.locked:visited { color: var(--muted); }
+  .dl a { background: #2f5d8a; } }
+h2.ptitle { font-size: 1.6rem; margin-top: 1.6em; }
+@media print { pre { white-space: pre-wrap; overflow-wrap: anywhere; } pre.cmd, pre.lic { max-height: none; overflow: visible; } th:nth-child(2) { width: 12%; } th:nth-child(3) { width: 23%; }
+  .tabs { display: none !important; } #nmanalyst, #si, [role="tabpanel"][hidden] { display: block !important; } .js h2.ptitle { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  details::details-content { content-visibility: visible; } pre.cmd { overflow-wrap: normal; } pre.cmd span.nw { white-space: nowrap; } }
+</style>
+<script>
+(function () {
+  var root = document.documentElement;
+  root.className = 'js ' + (/^#si(-|$)/.test(location.hash) ? 'tab-si' : 'tab-app');
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.getElementById('accept');
+    var links = document.querySelectorAll('.dl a');
+    var state = document.getElementById('state');
+    function gate() {
+      for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        if (box.checked) { a.classList.remove('locked'); a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); a.setAttribute('href', a.getAttribute('data-href')); }
+        else { a.classList.add('locked'); a.setAttribute('aria-disabled', 'true'); a.setAttribute('tabindex', '-1'); a.setAttribute('href', '#gate'); }
+      }
+      state.textContent = box.checked ? 'The five download buttons, on both tabs, are unlocked.' : 'The five download buttons, on both tabs, are locked.';
+    }
+    box.addEventListener('change', gate);
+    gate();
+
+    var list = document.querySelector('[role="tablist"]');
+    var tabs = [document.getElementById('tab-app'), document.getElementById('tab-si')];
+    var panels = [document.getElementById('nmanalyst'), document.getElementById('si')];
+    function show(k) {
+      root.className = 'js ' + (k === 1 ? 'tab-si' : 'tab-app');
+      for (var i = 0; i < 2; i++) {
+        tabs[i].setAttribute('aria-selected', i === k ? 'true' : 'false');
+        tabs[i].setAttribute('tabindex', i === k ? '0' : '-1');
+        panels[i].hidden = i !== k;
+      }
+    }
+    function sync() {
+      var id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (err) { }
+      var t = id ? document.getElementById(id) : null;
+      if (!id) { show(0); return; }
+      if (!t) { return; }
+      for (var k = 0; k < 2; k++) {
+        if (panels[k].contains(t)) { show(k); if (t !== panels[k]) { t.scrollIntoView(); } return; }
+      }
+    }
+    function choose(k) {
+      var h = tabs[k].getAttribute('href');
+      if (location.hash !== h) { history.pushState(null, '', h); }
+      show(k);
+    }
+    tabs[0].addEventListener('click', function (e) { e.preventDefault(); choose(0); });
+    tabs[1].addEventListener('click', function (e) { e.preventDefault(); choose(1); });
+    list.addEventListener('keydown', function (e) {
+      var k = document.activeElement === tabs[1] ? 1 : 0, n = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { n = 1 - k; }
+      else if (e.key === 'Home') { n = 0; } else if (e.key === 'End') { n = 1; }
+      if (n < 0) { return; }
+      e.preventDefault(); tabs[n].focus(); choose(n);
+    });
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var d = document.querySelectorAll('details:not([open])');
+      for (var i = 0; i < d.length; i++) { d[i].open = true; opened.push(d[i]); }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) { opened.pop().open = false; }
+    });
+    sync();
+  });
+})();
+</script>
+</head>
+<body>
+<header class="top wrap">
+<h1>NMAnalyst</h1>
+<p class="lead">NMAnalyst is a desktop application for the interactive visual analysis of protein normal modes: it links the intrinsic motions of a protein to the opening and closing of its tunnels.</p>
+<p class="small">NMAnalyst is based on CAVER Analyst. NMAnalyst does not compute tunnels: that code was removed for licensing reasons. Tunnels and tunnel trajectories are imported, for example from CAVER 3.0 results.</p>
+<div class="card gate" id="gate">
+<p>NMAnalyst is under the GNU General Public License, version 3 only, with an added permission; the MMTK data files and MUSTANG keep their own licences (see <a href="#licences">Licences</a>).</p>
+<label class="accept"><input type="checkbox" id="accept"> I have read and accept the licences (NMAnalyst's licence, the added permission for the CAVER libraries and for amino acid data files from MMTK, and the licences of the third-party components).</label>
+<p class="small" id="state" aria-live="polite">The five download buttons are locked.</p>
+<noscript><p class="small">With scripts turned off the download buttons stay locked: turn on scripts for this page to download.</p></noscript>
+</div>
+<div class="tabs" role="tablist" aria-label="NMAnalyst page">
+<a role="tab" id="tab-app" href="#nmanalyst" aria-controls="nmanalyst" aria-selected="true">NMAnalyst 1.0</a>
+<a role="tab" id="tab-si" href="#si" aria-controls="si" aria-selected="false" tabindex="-1">Supporting Information</a>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel" id="nmanalyst" role="tabpanel" aria-labelledby="tab-app">
+<h2 class="ptitle">NMAnalyst 1.0</h2>
+<h3 class="sec" id="download">Download</h3>
+<div class="card">
+<p>NMAnalyst needs a Java 8 runtime (JDK or JRE 1.8), which you install yourself: none is bundled, and Java 9 or newer does not work. Unzip the package for your system and start the application inside it. The user guide is in every package.</p>
+<p>The download buttons work once the licence box above is ticked.</p>
+<div class="dl">
+<a class="locked" aria-disabled="true" tabindex="-1" data-href="https://github.com/nmanalyst/nmanalyst/releases/download/1.0-release/NMAnalyst-1.0-mac.zip" href="#gate">macOS (ZIP)</a>
+<a class="locked" aria-disabled="true" tabindex="-1" data-href="https://github.com/nmanalyst/nmanalyst/releases/download/1.0-release/NMAnalyst-1.0-win.zip" href="#gate">Windows (ZIP)</a>
+<a class="locked" aria-disabled="true" tabindex="-1" data-href="https://github.com/nmanalyst/nmanalyst/releases/download/1.0-release/NMAnalyst-1.0-linux.zip" href="#gate">Linux (ZIP)</a>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>file</th><th>size</th><th>sha256</th><th>for</th></tr></thead>
+<tbody>
+<tr><td><code>NMAnalyst-1.0-mac.zip</code></td><td class="n" data-size="NMAnalyst-1.0-mac.zip">103.9 MB</td><td><code class="h" data-sha256="NMAnalyst-1.0-mac.zip">5252f5fa827a8e339db1cc6a9a7d530cbed68e489d3e245948f78f0f48e17702</code></td><td>macOS (Intel and Apple Silicon)</td></tr>
+<tr><td><code>NMAnalyst-1.0-win.zip</code></td><td class="n" data-size="NMAnalyst-1.0-win.zip">102.1 MB</td><td><code class="h" data-sha256="NMAnalyst-1.0-win.zip">a43f2f7e53e28c431a5987b17f184e50a0a1ae5ce5555b114ce5340f6562987e</code></td><td>Windows</td></tr>
+<tr><td><code>NMAnalyst-1.0-linux.zip</code></td><td class="n" data-size="NMAnalyst-1.0-linux.zip">102.1 MB</td><td><code class="h" data-sha256="NMAnalyst-1.0-linux.zip">a43f2f7e53e28c431a5987b17f184e50a0a1ae5ce5555b114ce5340f6562987e</code></td><td>Linux</td></tr>
+</tbody></table></div>
+<p class="small">The Windows and Linux packages are the same archive under two names: each holds the launchers and the MUSTANG builds of both systems, so their checksums are equal.</p>
+</div>
+<p class="source">Version 1.0. Source code and issues: <a href="https://github.com/nmanalyst/nmanalyst">github.com/nmanalyst/nmanalyst</a></p>
+
+<h3 class="sec" id="licences">Licences</h3>
+<p>NMAnalyst is released under the <a href="https://github.com/nmanalyst/nmanalyst/blob/main/LICENSE">GNU General Public License, version 3</a> only, with an added permission for the CAVER libraries and the MMTK data files it includes. NMAnalyst's notice and the added permission are in <code>LICENSE.txt</code>, in each package and as <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/LICENSE.txt">nmanalyst/LICENSE.txt</a> in the repository.</p>
+<h4>NMAnalyst's notice and the added permission (section 7), from <code>LICENSE.txt</code></h4>
+<pre class="notice">NMAnalyst
+Copyright (c) 2026 The NMAnalyst authors
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, version 3 of the License.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it
+with CAVER (caver-3.0.2.jar, AverageLinkClustering.jar, caver-3.0-config.jar,
+caver2-3.0.0.jar and dt3d.jar) (or a modified version of these libraries),
+containing parts covered by the terms of the written permission of their
+copyright holder, or with the 20 amino acid files of data/residues (alanine
+to valine), which are copies of the files of the same names in Database/Atoms
+of the Molecular Modelling Toolkit (MMTK) (or a modified version of these
+files), containing parts covered by the terms of the CeCILL-C license, the
+licensors of this Program grant you additional permission to convey the
+resulting work.</pre>
+<p>The packages, and builds made from the source repository, also include two compiled jars from CAVER Analyst, the software NMAnalyst is based on. The first, <code>caverapi-compiled.jar</code>, connects NMAnalyst to CAVER; the second, <code>security-3.0.0.jar</code>, is CAVER Analyst's licence module, which three modules NMAnalyst takes from CAVER Analyst need in order to load. Both ship with the written permission of their copyright holder, free of charge, for academic and commercial use, as compiled jars; their source code is not part of NMAnalyst. The added permission in <code>LICENSE.txt</code> extends to these two jars.</p>
+<h4>The MMTK data files and MUSTANG</h4>
+<ul class="liclist">
+<li>The 20 amino acid data files from MMTK (<code>data/residues</code>): CeCILL-C (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CECILL-C.txt">CECILL-C.txt</a>).</li>
+<li>MUSTANG 3.2.4, the multiple structural alignment program in every package: BSD 3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Mustang-COPYING.txt">Mustang-COPYING.txt</a>).</li>
+</ul>
+<details>
+<summary>GNU General Public License, version 3 (full text)</summary>
+<pre class="lic">                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers&#x27; and authors&#x27; protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users&#x27; and
+authors&#x27; sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users&#x27; freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  &quot;This License&quot; refers to version 3 of the GNU General Public License.
+
+  &quot;Copyright&quot; also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  &quot;The Program&quot; refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as &quot;you&quot;.  &quot;Licensees&quot; and
+&quot;recipients&quot; may be individuals or organizations.
+
+  To &quot;modify&quot; a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a &quot;modified version&quot; of the
+earlier work or a work &quot;based on&quot; the earlier work.
+
+  A &quot;covered work&quot; means either the unmodified Program or a work based
+on the Program.
+
+  To &quot;propagate&quot; a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To &quot;convey&quot; a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays &quot;Appropriate Legal Notices&quot;
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The &quot;source code&quot; for a work means the preferred form of the work
+for making modifications to it.  &quot;Object code&quot; means any non-source
+form of a work.
+
+  A &quot;Standard Interface&quot; means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The &quot;System Libraries&quot; of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+&quot;Major Component&quot;, in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The &quot;Corresponding Source&quot; for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work&#x27;s
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users&#x27; Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work&#x27;s
+users, your or third parties&#x27; legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program&#x27;s source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    &quot;keep intact all notices&quot;.
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+&quot;aggregate&quot; if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation&#x27;s users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A &quot;User Product&quot; is either (1) a &quot;consumer product&quot;, which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, &quot;normally used&quot; refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  &quot;Installation Information&quot; for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  &quot;Additional permissions&quot; are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered &quot;further
+restrictions&quot; within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An &quot;entity transaction&quot; is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party&#x27;s predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A &quot;contributor&quot; is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor&#x27;s &quot;contributor version&quot;.
+
+  A contributor&#x27;s &quot;essential patent claims&quot; are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, &quot;control&quot; includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor&#x27;s essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a &quot;patent license&quot; is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To &quot;grant&quot; such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  &quot;Knowingly relying&quot; means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient&#x27;s use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is &quot;discriminatory&quot; if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others&#x27; Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License &quot;or any later version&quot; applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy&#x27;s
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM &quot;AS IS&quot; WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the &quot;copyright&quot; line and a pointer to where the full notice is found.
+
+    &lt;one line to give the program&#x27;s name and a brief idea of what it does.&gt;
+    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    &lt;program&gt;  Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w&#x27;.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c&#x27; for details.
+
+The hypothetical commands `show w&#x27; and `show c&#x27; should show the appropriate
+parts of the General Public License.  Of course, your program&#x27;s commands
+might be different; for a GUI interface, you would use an &quot;about box&quot;.
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a &quot;copyright disclaimer&quot; for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+&lt;https://www.gnu.org/licenses/&gt;.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+&lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre>
+</details>
+
+<h3 class="sec" id="third-party">Third-party components</h3>
+<p>Every package holds <code>THIRD-PARTY-NOTICES.txt</code>, which names each bundled component with its version, its files, its licence and its copyright, and a folder <code>licenses</code> with the full text of each of the 30 licences it cites. The table gives each component, its version and its licence.</p>
+<details>
+<summary>The 115 third-party components, with their versions and licences</summary>
+<div class="tablewrap"><table class="tp">
+<thead><tr><th>component</th><th>version</th><th>licence</th></tr></thead>
+<tbody>
+<tr><td>AMBER residue libraries (amino12.lib, aminoct12.lib, aminont12.lib), from AmberTools</td><td>&ndash;</td><td>The files carry no licence text. AmberTools is distributed mostly under the GNU General Public License, with some parts in the public domain.</td></tr>
+<tr><td>ANTLR 4 (with ANTLR 3 runtime, StringTemplate 4, abego TreeLayout)</td><td>4.5.3</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause.txt">BSD-3-Clause.txt</a>)</td></tr>
+<tr><td>AOP Alliance</td><td>1.0</td><td>LicenseRef-Public-Domain (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-Public-Domain.txt">LicenseRef-Public-Domain.txt</a>)</td></tr>
+<tr><td>Apache Avro</td><td>1.7.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Avro IPC</td><td>1.7.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Batik (in the NetBeans Platform)</td><td>1.14</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons BeanUtils</td><td>1.9.3</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons CLI</td><td>1.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Codec</td><td>1.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Codec, IO, Logging as NetBeans modules (in the NetBeans Platform)</td><td>12.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Collections</td><td>3.2.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Collections</td><td>4.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Compress</td><td>1.12</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons CSV</td><td>1.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons IO</td><td>2.5</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Lang</td><td>2.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Lang</td><td>3.11</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Logging</td><td>1.1.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Logging</td><td>1.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Math</td><td>3.3</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Math</td><td>3.6.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Net</td><td>2.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Commons Net</td><td>3.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Felix framework (in the NetBeans Platform)</td><td>7.0.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpClient</td><td>4.4.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpClient</td><td>4.5.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpClient Mime</td><td>4.4.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpClient Mime</td><td>4.5.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpCore</td><td>4.4.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpCore</td><td>4.4.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache HttpComponents HttpCore</td><td>4.4.5</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache NetBeans Platform (platform, harness and nb clusters, launchers)</td><td>12.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-NOTICE.txt">NetBeans-NOTICE.txt</a>)</td></tr>
+<tr><td>Apache Solr SolrJ</td><td>6.1.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache Velocity</td><td>1.7</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache XML Graphics Commons (in the NetBeans Platform)</td><td>2.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Apache ZooKeeper</td><td>3.4.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>ASM (in the NetBeans Platform)</td><td>8.0.1</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-BSD-INRIA.txt">NetBeans-BSD-INRIA.txt</a>)</td></tr>
+<tr><td>Backbone-dependent rotamer library 2010 (dunbrack.lib, inside cz-caver-controller.jar)</td><td>2010 (computed 19 July 2010, produced 22 April 2011)</td><td>CC-BY-4.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CC-BY-4.0.txt">CC-BY-4.0.txt</a>)</td></tr>
+<tr><td>Bean Validation API</td><td>1.1.0.Final</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Beans Binding (JSR 295) and its wrapper module</td><td>1.2.1</td><td>LGPL-2.0-or-later (the GNU LGPL, no version named) (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>BigBufferedImage (Puli Space MCFS), inside cz-caver-renderer.jar</td><td>&ndash;</td><td>CC0-1.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CC0-1.0.txt">CC0-1.0.txt</a>)</td></tr>
+<tr><td>CAVER (caver-3.0.2.jar and AverageLinkClustering.jar)</td><td>&ndash;</td><td>Written permission of the copyright holder (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-CAVER-permission.txt">LicenseRef-CAVER-permission.txt</a>)</td></tr>
+<tr><td>ClassMate</td><td>0.8.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>dt3d, a library of CAVER (Delaunay triangulation and QuickHull 4D; used by CAVER 2)</td><td>2007</td><td>LicenseRef-CAVER-permission (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-CAVER-permission.txt">LicenseRef-CAVER-permission.txt</a>)</td></tr>
+<tr><td>FindBugs JSR305 annotations</td><td>2.0.3</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>FlatLaf (in the NetBeans Platform)</td><td>1.1.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>GCC runtime libraries (libgcc, libstdc++), linked statically into the Windows MUSTANG</td><td>11.3.0</td><td>GPL-3.0-or-later WITH GCC-exception-3.1 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-3.0.txt">GPL-3.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GCC-exception-3.1.txt">GCC-exception-3.1.txt</a>)</td></tr>
+<tr><td>GlueGen run-time (with its natives)</td><td>2.4.0</td><td>BSD-2-Clause (with the other licences JogAmp&#x27;s LICENSE.txt lists) (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/JogAmp-GlueGen-LICENSE.txt">JogAmp-GlueGen-LICENSE.txt</a>)</td></tr>
+<tr><td>GNU Trove</td><td>3.0.3</td><td>LGPL-2.1-only (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>Google Guice</td><td>4.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Guava</td><td>19.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Hibernate Validator</td><td>5.0.1.Final</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>HK2 (API, locator, utils, javax.inject and aopalliance repackaged)</td><td>2.4.0-b10</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>Jackson (annotations 2.7.0, core 2.5.4, databind 2.7.5)</td><td>2.7.0 / 2.5.4 / 2.7.5</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Jackson (annotations, core, databind)</td><td>2.15.2</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Jackson 1 (core-asl, mapper-asl)</td><td>1.9.13</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Jakarta Commons HttpClient</td><td>3.0.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JAMA</td><td>1.0.2</td><td>LicenseRef-Public-Domain (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-Public-Domain.txt">LicenseRef-Public-Domain.txt</a>)</td></tr>
+<tr><td>JavaBeans Activation Framework</td><td>1.2.0</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>JavaMail (javax.mail and javax.mail-api)</td><td>1.5.0</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>JavaPoet</td><td>1.9.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Javassist</td><td>3.18.0-GA / 3.18.1-GA</td><td>MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>javax.annotation API</td><td>1.2</td><td>CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.0.txt">CDDL-1.0.txt</a>)</td></tr>
+<tr><td>javax.inject (JSR 330)</td><td>1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JAX-RS API (javax.ws.rs-api)</td><td>2.0.1</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>JAXB API</td><td>2.3.0</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>JAXB reference implementation (Old JAXB Core and Runtime)</td><td>2.3.0</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>JAXB2 Basics Runtime</td><td>0.11.0</td><td>BSD-2-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-2-Clause.txt">BSD-2-Clause.txt</a>)</td></tr>
+<tr><td>JBoss Logging</td><td>3.1.1.GA</td><td>LGPL-2.1-only (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>JCommander (in the NetBeans Platform)</td><td>1.78</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JCommander</td><td>1.32</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JCommon</td><td>1.0.16 / 1.0.21</td><td>LGPL-2.1-or-later (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>Jersey (client, common, repackaged Guava, JAXB media)</td><td>2.17</td><td>CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>)</td></tr>
+<tr><td>Jetty 6 (server, util)</td><td>6.1.26</td><td>Apache-2.0 OR EPL-1.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JFreeChart (org-jfree.jar, built from the repository&#x27;s copy of its source)</td><td>1.0.17</td><td>LGPL-2.1-or-later (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>JHeatChart and its wrapper module</td><td>0.6</td><td>LGPL-3.0-or-later (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-3.0.txt">LGPL-3.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-3.0.txt">GPL-3.0.txt</a>)</td></tr>
+<tr><td>JNA and JNA Platform (in the NetBeans Platform; with its native dispatch libraries)</td><td>5.4.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>JOGL (Java Binding for the OpenGL API, with its natives for Linux, macOS and Windows)</td><td>2.4.0</td><td>BSD-2-Clause AND BSD-3-Clause-No-Nuclear-Warranty AND SGI-B-2.0 (with the other licences JogAmp&#x27;s LICENSE.txt lists) (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/JogAmp-JOGL-LICENSE.txt">JogAmp-JOGL-LICENSE.txt</a>)</td></tr>
+<tr><td>JOGL TextRenderer and TextureRenderer, copied into the renderer (inside cz-caver-renderer.jar)</td><td>from JOGL 2</td><td>BSD-3-Clause-No-Nuclear-Warranty (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause-No-Nuclear-Warranty.txt">BSD-3-Clause-No-Nuclear-Warranty.txt</a>)</td></tr>
+<tr><td>JSR 166y concurrency utilities</td><td>as shipped with CAVER 2</td><td>CC0-1.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CC0-1.0.txt">CC0-1.0.txt</a>)</td></tr>
+<tr><td>JTS Topology Suite</td><td>1.13</td><td>LGPL-2.1-or-later (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>KD-tree implementation (edu.wlu.cs.levy.CG; classes and source files)</td><td>as shipped with CAVER 3</td><td>LGPL-2.0-or-later (the GNU LGPL, no version named by its author) (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>)</td></tr>
+<tr><td>Logback (classic, core)</td><td>1.1.7</td><td>EPL-1.0 OR LGPL-2.1-only (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/EPL-1.0.txt">EPL-1.0.txt</a>)</td></tr>
+<tr><td>LZ4 Java (with its native libraries)</td><td>1.3</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Metrics Core (Dropwizard)</td><td>3.1.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>mingw-w64 runtime, linked statically into the Windows MUSTANG</td><td>10.0.0</td><td>LicenseRef-MinGW-w64-runtime (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-MinGW-w64-runtime.txt">LicenseRef-MinGW-w64-runtime.txt</a>)</td></tr>
+<tr><td>MMTK database files: the C-alpha atoms of the 20 amino acids (data/residues)</td><td>MMTK master</td><td>CECILL-C (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CECILL-C.txt">CECILL-C.txt</a>)</td></tr>
+<tr><td>MUSTANG (multiple structural alignment program), the program for macOS, Linux and Windows</td><td>3.2.4</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Mustang-COPYING.txt">Mustang-COPYING.txt</a>)</td></tr>
+<tr><td>NetBeans HTML/Java API (net-java-html, ko4j, xhr4j; in the NetBeans Platform)</td><td>12.4</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>netCDF-Java CDM and HttpClient Wrappers (UCAR/Unidata)</td><td>4.6.3</td><td>LicenseRef-UCAR-Unidata (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-UCAR-Unidata.txt">LicenseRef-UCAR-Unidata.txt</a>)</td></tr>
+<tr><td>Netty</td><td>3.4.0.Final</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Noggit</td><td>0.6</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>ojAlgo (org-ojalgo.jar built from the repository&#x27;s ojAlgo source)</td><td>source of 1997-2021</td><td>MIT (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/MIT.txt">MIT.txt</a>)</td></tr>
+<tr><td>OSGi Core and Compendium API (in the NetBeans Platform)</td><td>8.0.0 / 7.0.0</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>OSGi resource locator</td><td>1.0.1</td><td>CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.0.txt">CDDL-1.0.txt</a>)</td></tr>
+<tr><td>ParaNamer</td><td>2.3</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause.txt">BSD-3-Clause.txt</a>)</td></tr>
+<tr><td>Poly2Tri</td><td>0.1.1-SNAPSHOT</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause.txt">BSD-3-Clause.txt</a>)</td></tr>
+<tr><td>Project Lombok</td><td>1.18.12</td><td>MIT (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/MIT.txt">MIT.txt</a>)</td></tr>
+<tr><td>Range slider (the JDK 8 two-thumb slider copied into NMAnalyst&#x27;s GUI module)</td><td>&ndash;</td><td>MIT (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/MIT.txt">MIT.txt</a>)</td></tr>
+<tr><td>RSyntaxTextArea</td><td>2.5.1</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause.txt">BSD-3-Clause.txt</a>)</td></tr>
+<tr><td>Servlet Specification API (Jetty build)</td><td>2.5-20081211</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>SezPoz</td><td>1.13</td><td>CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.0.txt">CDDL-1.0.txt</a>)</td></tr>
+<tr><td>SLF4J API and JCL over SLF4J</td><td>1.7.20 / 1.7.7</td><td>MIT (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/MIT.txt">MIT.txt</a>)</td></tr>
+<tr><td>Snappy for Java (with its native libraries)</td><td>1.0.5</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Stax2 API</td><td>3.1.4</td><td>BSD-2-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-2-Clause.txt">BSD-2-Clause.txt</a>)</td></tr>
+<tr><td>StreamEx</td><td>0.6.7</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>Tascalate Concurrent</td><td>0.6.5</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>TestNG and its javadoc (in the NetBeans Platform)</td><td>6.14.3 / 6.13.1</td><td>Apache-2.0 AND MIT (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-Apache-2.0+MIT+testng.txt">NetBeans-Apache-2.0+MIT+testng.txt</a>)</td></tr>
+<tr><td>UniProt JAPI</td><td>1.0.16</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>vecmath (javax.vecmath)</td><td>1.5.2</td><td>GPL-2.0-only WITH Classpath-exception-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-2.0-with-classpath-exception.txt">GPL-2.0-with-classpath-exception.txt</a>)</td></tr>
+<tr><td>Weka (ml.jar: a cut of Weka&#x27;s classes)</td><td>3.6.5</td><td>GPL-2.0-or-later (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-2.0.txt">GPL-2.0.txt</a>)</td></tr>
+<tr><td>winpthreads, linked statically into the Windows MUSTANG</td><td>10.0.0</td><td>MIT AND BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/winpthreads-COPYING.txt">winpthreads-COPYING.txt</a>)</td></tr>
+<tr><td>Woodstox XML processor</td><td>4.4.1</td><td>Apache-2.0 (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>)</td></tr>
+<tr><td>XML Commons External, xml-apis-ext (in the NetBeans Platform)</td><td>1.3.04</td><td>Apache-2.0 AND W3C (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-Apache-2.0-XML-Commons-APIs.txt">NetBeans-Apache-2.0-XML-Commons-APIs.txt</a>)</td></tr>
+<tr><td>XStream</td><td>1.4.9</td><td>BSD-3-Clause (<a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/XStream-BSD-3-Clause.txt">XStream-BSD-3-Clause.txt</a>)</td></tr>
+</tbody></table></div>
+</details>
+<h4>The 30 licence files</h4>
+<p class="small"><a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Apache-2.0.txt">Apache-2.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-2-Clause.txt">BSD-2-Clause.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause-No-Nuclear-Warranty.txt">BSD-3-Clause-No-Nuclear-Warranty.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/BSD-3-Clause.txt">BSD-3-Clause.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CC-BY-4.0.txt">CC-BY-4.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CC0-1.0.txt">CC0-1.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.0.txt">CDDL-1.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CDDL-1.1.txt">CDDL-1.1.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/CECILL-C.txt">CECILL-C.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/EPL-1.0.txt">EPL-1.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GCC-exception-3.1.txt">GCC-exception-3.1.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-2.0-with-classpath-exception.txt">GPL-2.0-with-classpath-exception.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-2.0.txt">GPL-2.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/GPL-3.0.txt">GPL-3.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/JogAmp-GlueGen-LICENSE.txt">JogAmp-GlueGen-LICENSE.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/JogAmp-JOGL-LICENSE.txt">JogAmp-JOGL-LICENSE.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-2.1.txt">LGPL-2.1.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LGPL-3.0.txt">LGPL-3.0.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-CAVER-permission.txt">LicenseRef-CAVER-permission.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-MinGW-w64-runtime.txt">LicenseRef-MinGW-w64-runtime.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-Public-Domain.txt">LicenseRef-Public-Domain.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/LicenseRef-UCAR-Unidata.txt">LicenseRef-UCAR-Unidata.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/MIT.txt">MIT.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/Mustang-COPYING.txt">Mustang-COPYING.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-Apache-2.0+MIT+testng.txt">NetBeans-Apache-2.0+MIT+testng.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-Apache-2.0-XML-Commons-APIs.txt">NetBeans-Apache-2.0-XML-Commons-APIs.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-BSD-INRIA.txt">NetBeans-BSD-INRIA.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/NetBeans-NOTICE.txt">NetBeans-NOTICE.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/XStream-BSD-3-Clause.txt">XStream-BSD-3-Clause.txt</a>, <a href="https://github.com/nmanalyst/nmanalyst/blob/1.0-release/nmanalyst/licenses/winpthreads-COPYING.txt">winpthreads-COPYING.txt</a></p>
+</section>
+
+<section class="panel" id="si" role="tabpanel" aria-labelledby="tab-si">
+<h2 class="ptitle">Supporting Information</h2>
+<p class="lead">These are the Supporting Information files: the NMAnalyst workspaces of its figures, and the offline scripts and data that its numbers rest on. The article that describes NMAnalyst 1.0 is not yet published; its reference will be added here when it is.</p>
+
+<h3 class="sec" id="si-readme">README of the Supporting Information files</h3>
+<h4>Opening a workspace</h4>
+<ol>
+<li>Install a Java 8 runtime and NMAnalyst 1.0 (<a href="#download">Download</a>, tab NMAnalyst 1.0).</li>
+<li>Start NMAnalyst, choose File, Load Workspace..., then the <code>.cws</code> file.</li>
+<li>Figure-6-SI asks about the missing atoms of 3MVR (chain A); answer OK.</li>
+<li>Figure-8-SI opens with the selection Residues of 1Z8O active. To show the heme filter, open the Correlation Chart (menu NMA) and press Matrix selection filter.</li>
+<li>In Figure-6-SI and Figure-7-SI, the structures may load in another order at each opening, and their colors follow the order; the legend names each one.</li>
+<li>In Figure 2, select the CNMV column [11, &minus;33, &minus;61, 63, 69, &minus;130] before Compute Trajectories.</li>
+</ol>
+<h4>Running the scripts</h4>
+<p>Python 3 with numpy (RUN.md&#x27;s numbers come from Python 3.14.7 and numpy 2.5.2); matplotlib (3.11.2) for the figure scripts. From the folder that holds the files, the case file and <code>--root .</code> name every input; outputs go where <code>--out</code> says. In order:</p>
+<details>
+<summary>The commands, in order</summary>
+<pre class="cmd">python3 case/suggest_ranking.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--log</span> <span class="nw">caver_analyst/NMA/test/txte_case_study/data/gui_logs/log_2026-10-05-21-53-03.txt</span> <span class="nw">--out</span> out <span class="nw">--tag</span> N1 <span class="nw">--write-signs</span> out/mode_signs.json
+python3 case/gate_scan.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--signs</span> out/mode_signs.json <span class="nw">--out</span> out <span class="nw">--tag</span> six
+python3 case/s6_limits.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--signs</span> out/mode_signs.json <span class="nw">--combination</span> comb_p11_m33_m61_p63_p69_m130 <span class="nw">--combination</span> comb_p11_p33_m61_p63_p69_m130 <span class="nw">--branch</span> both <span class="nw">--window</span> all <span class="nw">--out</span> out <span class="nw">--tag</span> six_leading_pair
+python3 case/s6_table.py <span class="nw">--limits</span> out/s6_limits_six_leading_pair.json <span class="nw">--scan</span> out/gate_scan_six.json <span class="nw">--panels</span> <span class="nw">--out</span> out <span class="nw">--tag</span> six_leading_pair
+python3 case/s6_figure.py <span class="nw">--panels</span> out/s6_table_six_leading_pair_panels.json <span class="nw">--linearity</span> out/s6_linearity_six_leading_pair.csv <span class="nw">--path</span> out/s6_path_six_leading_pair.csv <span class="nw">--out</span> out <span class="nw">--name</span> figure_S6_1
+python3 case/s4_alignment.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--signs</span> out/mode_signs.json <span class="nw">--structures</span> structures <span class="nw">--common</span> 0.125 <span class="nw">--scan</span> out/gate_scan_six.json <span class="nw">--out</span> out <span class="nw">--tag</span> six_at_0125
+python3 case/s5_modes.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--network</span> N2 <span class="nw">--out</span> out <span class="nw">--tag</span> six_N2
+python3 control/control.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--signs</span> out/mode_signs.json <span class="nw">--out</span> out <span class="nw">--check</span> out/gate_scan_six.csv
+python3 control/ranges.py <span class="nw">--case</span> case/case_txte.json <span class="nw">--root</span> . <span class="nw">--signs</span> out/mode_signs.json <span class="nw">--log</span> <span class="nw">caver_analyst/NMA/test/txte_case_study/data/gui_logs/log_2026-10-05-21-53-03.txt</span> <span class="nw">--ranking</span> out/suggest_ranking_N1.csv <span class="nw">--control</span> out/control_sets.csv <span class="nw">--out</span> out
+python3 s6_and_loop/ensemble_passing.py <span class="nw">--loop</span> loop <span class="nw">--matrix</span> shared/A2_comparison_matrix.csv <span class="nw">--out</span> out</pre>
+</details>
+<p class="small">What each reproduces: the ranking's six highest modes 61, 11, 130, 69, 33 and 63; the combination scores 1.9397 and 1.6999 &Aring; (the application logs 1.9396 and 1.7000); the subspace overlap 0.7471; the loop-direction cosines +0.6751 and +0.6725; 277 of 300 rebuilt loops passing. The limits 0.0995 and 0.1124 &Aring; and the radii 0.6434 and 0.6500 &Aring; (<code>s6_limits.py</code>, about 7 minutes); the control's selected six +0.0834 &Aring;, six lowest +0.0152 &Aring; and 5 of 150 random sets at least as wide (about 3 minutes); the outer third's +0.5166 (the middle and inner thirds' &minus;0.0872 and +0.0176). The full order, with every step, is in <code>RUN.md</code>. Leave numpy's thread settings as they are: with OPENBLAS_NUM_THREADS or OMP_NUM_THREADS set, numpy can return some eigenvectors with the opposite sign.</p>
+<p>The scripts in <code>NMAnalyst-1.0-SI-scripts.zip</code> reproduce the numbers listed in the table of RUN.md. The other values in the Supporting Information are read in NMAnalyst, where they can be checked by opening the workspaces, or come from calculations described in the Supporting Information whose scripts are not part of <code>NMAnalyst-1.0-SI-scripts.zip</code>.</p>
+<p>The scripts are licensed under the GNU General Public License, version 3 (the file COPYING in the scripts archive). The workspaces and the data computed for this work are licensed under the Creative Commons Attribution 4.0 International license (CC BY 4.0, as the file LICENSE.txt of the scripts archive states). The PDB entries and other third-party files keep their own terms.</p>
+<h4>Versions</h4>
+<p>NMAnalyst 1.0; Java 8; Python 3.14.7; numpy 2.5.2; matplotlib 3.11.2.</p>
+
+<h3 class="sec" id="si-downloads">Downloads</h3>
+<p class="small">The download buttons work once the licence box above is ticked.</p>
+<div class="dl">
+<a class="locked" aria-disabled="true" tabindex="-1" data-href="https://github.com/nmanalyst/nmanalyst/releases/download/1.0-release/NMAnalyst-1.0-SI-workspaces.zip" href="#gate">Workspaces (ZIP)</a>
+<a class="locked" aria-disabled="true" tabindex="-1" data-href="https://github.com/nmanalyst/nmanalyst/releases/download/1.0-release/NMAnalyst-1.0-SI-scripts.zip" href="#gate">Scripts and data (ZIP)</a>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>file</th><th>size</th><th>sha256</th><th>for</th></tr></thead>
+<tbody>
+<tr><td><code>NMAnalyst-1.0-SI-workspaces.zip</code></td><td class="n" data-size="NMAnalyst-1.0-SI-workspaces.zip">115.4 MB</td><td><code class="h" data-sha256="NMAnalyst-1.0-SI-workspaces.zip">927f7c0f9271791c3ff6116050a7b8b53cfcbdef9297b49f08759159f3d3e904</code></td><td>Workspaces</td></tr>
+<tr><td><code>NMAnalyst-1.0-SI-scripts.zip</code></td><td class="n" data-size="NMAnalyst-1.0-SI-scripts.zip">1.3 MB</td><td><code class="h" data-sha256="NMAnalyst-1.0-SI-scripts.zip">3d7494fe4a566396df59682d4b936f39cb7e254d8e50467dabe5b7f18670d3d3</code></td><td>Scripts and data</td></tr>
+</tbody></table></div>
+<details>
+<summary>Workspaces (open in NMAnalyst 1.0): the nine files of NMAnalyst-1.0-SI-workspaces.zip</summary>
+<div class="tablewrap"><table>
+<thead><tr><th>file</th><th>size</th><th>sha256</th><th>what it is for</th></tr></thead>
+<tbody>
+<tr><td><code>NMAnalyst_Figure-1_4tpo_tun-cl-0025_modes7-106_SNMV-range130_rankingAvgOv_Selection-BC-FG_Flucts7-106_Corrs.cws</code></td><td class="n">21.1 MB</td><td><code class="h">035f3448a8d24ea8f3856ab4aae8063ea85b129a3ef54c6797c5976a8b9f716a</code></td><td>Figure 1 of the article: TxtE (4TPO), channel 2a, fluctuations, correlations and the SNMV ranking</td></tr>
+<tr><td><code>NMAnalyst_Figure-2_4tpo_tun-cl-0025_SNMV-range130_rankingAvgOv_modes-11-33-61-63-69-130_CNMV-gate_Selection-Helices-ADGIK_Corrs.cws</code></td><td class="n">21.4 MB</td><td><code class="h">672159161de57c93dba3c3be1ac9be22e3d72658d35a81d7ab749c857de14252</code></td><td>Figure 2 of the article: TxtE, the six selected modes and the CNMV gate ranking (SI S6.1)</td></tr>
+<tr><td><code>NMAnalyst_Figure-S1-2_1z8o_HelicesADGHIK_modes7-106_Fluctuations_Hydrophobicity.cws</code></td><td class="n">4.0 MB</td><td><code class="h">93eba0b4fe6df528bb9bfd22e13b010e1ffb5ae92cd8ede828236a8b6cec78c6</code></td><td>SI Figures S1.2 and S1.3a: 1Z8O, helices A, D, G, H, I and K, fluctuations and hydrophobicity</td></tr>
+<tr><td><code>NMAnalyst_Figure-3-SI_1z8o_HelicesABDGHIK_modes7-106_Fluctuations_1.cws</code></td><td class="n">4.0 MB</td><td><code class="h">211acf53ccd721b3791d2e364f49f94714fa0776be6133978b0ae9f2e2ebf54b</code></td><td>SI Figure S1.1: 1Z8O, helices A, B, D, G, H, I and K, fluctuations</td></tr>
+<tr><td><code>NMAnalyst_Figure-5-SI_1z8o_HelicesGHIK_modes7-106_Fluctuations_Hydrophobicity_1.cws</code></td><td class="n">4.0 MB</td><td><code class="h">3bf433b2b9c1c6f80719068f99d7bddafef7008a152854f76de19ca72429674d</code></td><td>SI Figure S1.3b: 1Z8O, helices G, H, I and K, fluctuations and hydrophobicity</td></tr>
+<tr><td><code>NMAnalyst_Figure-6-SI_1z8o_3mzs_3mvr()_2rch_1bvy_Selection_HelicesEIJKL_modes7-106_Alignment_Fluctuations-comparative_1.cws</code></td><td class="n">24.8 MB</td><td><code class="h">b9526b89779d3623c02d0c22d10dbed28e35c255fa69609f106ef7ed43dce6ad</code></td><td>SI Figure S1.4: five cytochromes P450 aligned (1Z8O, 3MZS, 3MVR, 2RCH, 1BVY), comparative fluctuations</td></tr>
+<tr><td><code>NMAnalyst_Figure-7-SI_1z8o-4TPO_Corrs_Sticks_helicesADGIK_1.cws</code></td><td class="n">11.9 MB</td><td><code class="h">7bb26e6ec9ac8744f3046d314f297a1288a3c8200ef946e99d6c27d921d9ec98</code></td><td>SI Figure S2.1: 1Z8O and 4TPO, each structure&#x27;s residue cross-correlations, computed by NMAnalyst from the normal modes stored in the workspace (the values the figure shows), and their sticks</td></tr>
+<tr><td><code>NMAnalyst_Figure-8-SI_1z8o_HelicesABDGHIK_Corrs_HEM_Corr-filter_1.cws</code></td><td class="n">5.9 MB</td><td><code class="h">e60984e4017001a59027fd8425e8ace561d987c75c0def3014c47205843309f6</code></td><td>SI Figure S2.2: 1Z8O, its residue cross-correlations, computed by NMAnalyst from the normal modes stored in the workspace (the values the figure shows), and the heme filter</td></tr>
+<tr><td><code>TxtE-spheres-38-to-55.cws</code></td><td class="n">18.3 MB</td><td><code class="h">07bc3ff1bff507d736a042aca7543be909643a1ca7affb74f32d3d1b47838a9d</code></td><td>SI S5.6: TxtE, the SNMV ranking over spheres 38 to 55, the outer third of channel 2a (the sphere-range option), on Figure-2&#x27;s structure, tunnel and modes</td></tr>
+</tbody></table></div>
+</details>
+<details>
+<summary>Scripts and data (one folder, laid out as the case file expects): the 45 files of NMAnalyst-1.0-SI-scripts.zip</summary>
+<div class="tablewrap"><table>
+<thead><tr><th>file</th><th>size</th><th>sha256</th><th>what it is for</th></tr></thead>
+<tbody>
+<tr><td><code>COPYING</code></td><td class="n">35.1 kB</td><td><code class="h">3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986</code></td><td>the GNU General Public License, version 3</td></tr>
+<tr><td><code>LICENSE.txt</code></td><td class="n">0.4 kB</td><td><code class="h">0ebf061985815dcdafb29c4103fed69d143bc771aa18dc2996a89b0907d6a9e3</code></td><td>the licences of the scripts, the workspaces and data, and third-party files</td></tr>
+<tr><td><code>RUN.md</code></td><td class="n">12.1 kB</td><td><code class="h">a2968bb0293f64f29933afafabb9d996783653e4bff24da303ccb5d2c08a5a3b</code></td><td>the commands in order, from this folder, and what each prints against the SI</td></tr>
+<tr><td><code>case/README.md</code></td><td class="n">11.1 kB</td><td><code class="h">60f73d208d98f4371e9e06d6f5ecd28493cb7c48b206e47b2adfdd115d252642</code></td><td>how the case scripts run, their inputs and outputs</td></tr>
+<tr><td><code>case/case_txte.json</code></td><td class="n">2.6 kB</td><td><code class="h">d40e1c441459f65787f1ab4e16445722b3da91a36631b50da8c963041a45bab2</code></td><td>the case file: every input path and tolerance of the TxtE study</td></tr>
+<tr><td><code>case/gate_scan.py</code></td><td class="n">13.6 kB</td><td><code class="h">ccb4676049680ba4ba76d1362154fe0de97d9ccebf70bc56bfccd3b958dbd7b9</code></td><td>the combination ranking at the gate (SI S6.1)</td></tr>
+<tr><td><code>case/mode_profile.py</code></td><td class="n">10.7 kB</td><td><code class="h">f19bfee2e9f48cbcb8f4e0e3f6fce4f3cccada1f5b390481908d0f6fd1fa06ea</code></td><td>where a mode moves the chain; the limiting bond (SI S6.2)</td></tr>
+<tr><td><code>case/nma_case.py</code></td><td class="n">22.4 kB</td><td><code class="h">138229eefd901b33bfb894807ae17d56138d12143c6fff760062a8dca24e1226</code></td><td>the loader and the primitives the other scripts share</td></tr>
+<tr><td><code>case/s4_alignment.py</code></td><td class="n">15.0 kB</td><td><code class="h">bdda56ba1c64d84fc8e9398ba47d05a228f57d929f4017a3c0e20d33351bcb95</code></td><td>the loop direction toward the closed-lid crystals (SI S4.3)</td></tr>
+<tr><td><code>case/s5_modes.py</code></td><td class="n">9.2 kB</td><td><code class="h">8646608d3318f5aacbb1abe1229a260c3a9b79802f70e36850f5611173790f5f</code></td><td>the networks with added heme nodes (SI S5.2)</td></tr>
+<tr><td><code>case/s6_figure.py</code></td><td class="n">8.4 kB</td><td><code class="h">24ec6e5583d7f8a51b4aa9a2ca82607099af407ddd45855c18a08cd5d591f71a</code></td><td>Figure S6.1</td></tr>
+<tr><td><code>case/s6_limits.py</code></td><td class="n">21.2 kB</td><td><code class="h">674fe879648a3a30d68b3b09a91e59bcbb0c4887f3b468a50ae3bf7a1b177231</code></td><td>the three displacement limits (SI S6.2, S6.3)</td></tr>
+<tr><td><code>case/s6_table.py</code></td><td class="n">7.8 kB</td><td><code class="h">7fef171a2d5c9b7cde6c724ab7b1a4cba4c143e7e74ca2854e39e262809c20c7</code></td><td>Table S6 and the figure panels</td></tr>
+<tr><td><code>case/suggest_ranking.py</code></td><td class="n">13.1 kB</td><td><code class="h">aae41e72687aa14194160146f2595133a6a9e9ba044747b0d47879b1c8539203</code></td><td>the mode ranking (SI S5.2) and the sign file</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/data/frozen/out_20260815230618_outp/analysis/tunnel_profiles.csv</code></td><td class="n">0.7 MB</td><td><code class="h">b0d713ec763774a02a0159d52fa9bc354626ead1b8e93db954639d52dc4f6273</code></td><td>the frozen CAVER run&#x27;s tunnel profiles (channel 2a is cluster 25, SI S5.1)</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/data/gui_logs/log_2026-10-05-21-53-03.txt</code></td><td class="n">1.7 MB</td><td><code class="h">e6b08f9cc5a32df01b21b3c50e9581c215b3b4324e9b9cbc0d82e988e916b153</code></td><td>NMAnalyst&#x27;s messages from a session on TxtE, among them the tunnel&#x27;s lining selection and the Suggest ranking&#x27;s scores (its RANK_DUMP lines). In RUN.md&#x27;s runs, <code>case/suggest_ranking.py</code> reads both; <code>control/ranges.py</code> and <code>control/ranges_all_modes.py</code> read the lining selection.</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/data/gui_logs/rank_dump_TxtE-spheres-38-to-55.txt</code></td><td class="n">0.2 MB</td><td><code class="h">f5db7ad8649423e4ef1aeeb410046d943c51866b135b2c4b10383f6d020264f4</code></td><td>the application&#x27;s ranking lines of the Suggest over spheres 38 to 55 (SI S5.6)</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/data/reference/inimodel_4tpo.pdb</code></td><td class="n">0.3 MB</td><td><code class="h">d76d4b66ce4836d0b884bfc9dcca74b4efbcad37d136c13bbce5790a672e9d99</code></td><td>the TxtE model NMAnalyst loads (4TPO with the rebuilt loop, SI S4.1)</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/scripts/sidechain_rebuild.py</code></td><td class="n">7.5 kB</td><td><code class="h">91d2f15e91640b262d6e6a6f7c7813a9cfbf839efe3cc64045321009e9907fc8</code></td><td>tool: the all-atom frame</td></tr>
+<tr><td><code>caver_analyst/NMA/test/txte_case_study/scripts/ligand/enm_build.py</code></td><td class="n">5.4 kB</td><td><code class="h">3819757f9393eaafb7c9d63426ff70f7c51b563a2e63efc203679d67b1e2cd99</code></td><td>tool: the elastic network</td></tr>
+<tr><td><code>caver_analyst/NMA/test/validation/pdb_compare.py</code></td><td class="n">10.0 kB</td><td><code class="h">fbd79fe82a1a49f36d3d6926cba346065ea5e26608fe481bb24df08d8f7828ed</code></td><td>tool: structure comparison (used by rederive.py)</td></tr>
+<tr><td><code>caver_analyst/NMA/test/validation/rederive.py</code></td><td class="n">21.6 kB</td><td><code class="h">9f58b84abe2c2a771cc7ec5c308ea3655f7301a99dffb21b857aeb3d56cc3ddc</code></td><td>tool: the tunnel</td></tr>
+<tr><td><code>caver_analyst/NMA/test/validation/refit_zero.py</code></td><td class="n">17.6 kB</td><td><code class="h">bb2c558ede9974c5503857c10fc030820420810fe661c3ee2d651dd00c24fd5e</code></td><td>tool: the van der Waals table</td></tr>
+<tr><td><code>caver_analyst/NMA/test/validation/shell_escape.py</code></td><td class="n">14.1 kB</td><td><code class="h">f1921596922092cf073be00c11660b3ada0133439abd79afe88aa5710258d5a0</code></td><td>tool: the gate radius</td></tr>
+<tr><td><code>caver_analyst/structure/src/com/caversoft/structure/resources/chemistry/atomVDWRadii.xml</code></td><td class="n">4.1 kB</td><td><code class="h">c7f1a333fa7167de7a8f38d3f99025830f4198f0018264b2892a438e77d91eaf</code></td><td>the application&#x27;s atomic radii</td></tr>
+<tr><td><code>control/app_vs_offline.py</code></td><td class="n">3.1 kB</td><td><code class="h">b7ae66e6bfb166b0d59c4b8dda04f77b71bcd5a3e40c39d04c27ca81cdbd8678</code></td><td>the sphere-range option (SI S5.6): the application&#x27;s ranking over spheres 38 to 55 against the offline one</td></tr>
+<tr><td><code>control/control.py</code></td><td class="n">3.9 kB</td><td><code class="h">8198629dcced779499b742803b62e09b881be9351f79d2dbba2ce990936571dd</code></td><td>the control of the selection (SI S5.5): the selected six against the six lowest modes and 150 random sets</td></tr>
+<tr><td><code>control/equal_displacement.py</code></td><td class="n">4.9 kB</td><td><code class="h">94a2ab1c2950348fe6f4acc2fec8911023f1ccebfeffaab1aba76a239d1ce802</code></td><td>the sphere-range option (SI S5.6): the two sets of six at the same displacement</td></tr>
+<tr><td><code>control/ranges.json</code></td><td class="n">1.6 kB</td><td><code class="h">950cf0161d2f195ad29e352b0e10fed3b3b878b31e978487f1f247789ae10604</code></td><td>the tunnel&#x27;s sphere ranges (thirds from the active-site end)</td></tr>
+<tr><td><code>control/ranges.py</code></td><td class="n">5.0 kB</td><td><code class="h">d0d58c1d90ea1c2cac91f4d5f5a5bdf0391df43ccd37581a43fe552f290a2398</code></td><td>the range figure (SI S5.5): the picking score over one range of the tunnel against the gate&#x27;s widening</td></tr>
+<tr><td><code>control/ranges_all_modes.py</code></td><td class="n">4.8 kB</td><td><code class="h">2381d56f24fb3979735aabbc30f9f36dc58e0918f71f8878cc34e73a0f999571</code></td><td>the sphere-range option (SI S5.6): every mode ranked over a range of spheres</td></tr>
+<tr><td><code>control/sets.tsv</code></td><td class="n">3.6 kB</td><td><code class="h">f6f751f3049992a9dcf4a1f7f2a37c375e779696214978960224f78a0b4c128b</code></td><td>the control&#x27;s sets: the selected six, the six lowest, the 150 random sets</td></tr>
+<tr><td><code>loop/results/a1_tail_gates.csv</code></td><td class="n">4.4 kB</td><td><code class="h">166b18cc9e6ff606e8adefdf831fd619beb29332554692090ef8136227d60ac2</code></td><td>the gates of the lowest-score loops</td></tr>
+<tr><td><code>loop/results/directional_null.csv</code></td><td class="n">48.0 kB</td><td><code class="h">73c19bed4991d581a14effabef3a1cc1f8a0ec297e11577a72f3bb79beaad4cd</code></td><td>the rebuilt loops&#x27; direction cosines</td></tr>
+<tr><td><code>loop/results/ensemble_300_manifest.csv</code></td><td class="n">67.7 kB</td><td><code class="h">3e40abb12a9bb517765600b3cbd64be410e0acde3fac61a6ec8ea94837827990</code></td><td>the 300 rebuilt loops and their geometry verdicts</td></tr>
+<tr><td><code>loop/results/ensemble_analysis.csv</code></td><td class="n">3.8 kB</td><td><code class="h">141d3711fa121eb4cb9ba0ba750bebef397e156121e28f89083752a699d621c0</code></td><td>the ensemble analysis the statistics are checked against</td></tr>
+<tr><td><code>loop/results/ensemble_vs_references.csv</code></td><td class="n">18.4 kB</td><td><code class="h">7100657d765857aae134863b5ec3b789fe5508f0c9f87c3c175c7cc29c2de8bc</code></td><td>the rebuilt loops against 5D3U and 9UYC</td></tr>
+<tr><td><code>s6_and_loop/ensemble_passing.py</code></td><td class="n">21.4 kB</td><td><code class="h">972a057acb4dffd6affba1699f3c086285cc6eef1eab26c6205d5d339fe7c284</code></td><td>the loop ensemble statistics (SI S4.2)</td></tr>
+<tr><td><code>s6_and_loop/s6_figure.py</code></td><td class="n">8.4 kB</td><td><code class="h">20af8b08127c8369b4d25f4f840efbbf46a245fe6ac4c94148a8a328c3306990</code></td><td>Figure S6.1 (the version the SI shows)</td></tr>
+<tr><td><code>s6_and_loop/s6_figure_check.py</code></td><td class="n">10.7 kB</td><td><code class="h">eb3abd5f591980643e1b6d351c495417cf9f26f6c721b9ea3fcd118a971e7399</code></td><td>the values of Figure S6.1 checked</td></tr>
+<tr><td><code>s6_and_loop/s6_recomputed_order.py</code></td><td class="n">8.8 kB</td><td><code class="h">bc415ec55eac8c1208b8d4427ae751c7b3f65e1196d33bb2b4969081c4826f11</code></td><td>the recomputed-mode control (SI S6.4)</td></tr>
+<tr><td><code>shared/A2_comparison_matrix.csv</code></td><td class="n">0.9 kB</td><td><code class="h">780ba62b97e06f64727808f2e4bac5039a2c14f260747a63645a8e1b66c3c67b</code></td><td>production&#x27;s distances to the crystals</td></tr>
+<tr><td><code>structures/4tpo.pdb</code></td><td class="n">0.6 MB</td><td><code class="h">9267580d1406c130de228850b1e2660ea22c8126b109ef3b765d89803eefdf11</code></td><td>PDB entry 4TPO</td></tr>
+<tr><td><code>structures/5d3u.pdb</code></td><td class="n">1.3 MB</td><td><code class="h">384584948a5d623f086d612ff37f91eb92ddbcf58c4807e15671a3dd993d5698</code></td><td>PDB entry 5D3U</td></tr>
+<tr><td><code>structures/9uyc.pdb</code></td><td class="n">0.7 MB</td><td><code class="h">c80b2647c10b6f8cf179e9aa440c1aa091f6b523204253d929c7bfbaab287d16</code></td><td>PDB entry 9UYC</td></tr>
+</tbody></table></div>
+</details>
+</section>
+</main>
+
+<footer class="wrap">
+<h2 id="cite">How to cite</h2>
+<div class="card"><p>The article that describes NMAnalyst 1.0 is not yet published; its reference will be added here when it is. Until then, cite the software itself: <a href="https://github.com/nmanalyst/nmanalyst">its GitHub page</a> shows the citation under "Cite this repository".</p></div>
+<p class="small">This page uses no external script, font or tracker.</p>
+</footer>
+</body>
+</html>
